@@ -88,6 +88,11 @@
     .strip { display: block; width: min(220px, 60%); margin: 22px auto 0; border-radius: 3px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); animation: drop 1.3s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
     @keyframes drop { from { transform: translateY(-130px); opacity: 0; } }
 
+    .caption { display: block; width: min(300px, 100%); margin: 22px auto 0; padding: 12px 18px; border: 0; border-radius: 999px; text-align: center; font: italic 400 22px "Instrument Serif", Georgia, serif; color: #F3EEE6; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+    .caption::placeholder { color: rgba(250, 236, 240, 0.5); }
+    .caption:focus-visible { outline: 2px solid #F6B3C6; outline-offset: 2px; }
+    #done .looks { margin-top: 12px; }
+
     /* A shallow dish at the bottom where the strip lands. */
     .tray { height: 40px; margin-top: 24px; border-radius: 0 0 24px 24px / 0 0 24px 24px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(246, 179, 198, 0.12)); box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(246, 179, 198, 0.18); }
     [hidden] { display: none !important; }
@@ -131,6 +136,12 @@
       <section id="done" hidden>
         <h1>Your <em>strip</em></h1>
         <canvas id="strip" class="strip" aria-label="Your four-photo strip"></canvas>
+        <input id="caption" class="caption" type="text" maxlength="28" value="say cheese" placeholder="Write your own caption" aria-label="Caption under your strip" autocomplete="off">
+        <fieldset class="looks" aria-label="Paper colour">
+          <label><input type="radio" name="paper" value="cream" checked><span>Cream</span></label>
+          <label><input type="radio" name="paper" value="blush"><span>Blush</span></label>
+          <label><input type="radio" name="paper" value="pond"><span>Pond</span></label>
+        </fieldset>
         <div class="row">
           <button id="save" type="button">Download</button>
           <button id="again" class="ghost" type="button">Go again</button>
@@ -241,20 +252,25 @@
       const c = $("strip");
       c.width = W; c.height = pad + (ph + gap) * 4 - gap + foot;
       const x = c.getContext("2d");
-      x.fillStyle = "#F6EFE6"; x.fillRect(0, 0, c.width, c.height);
+      const paper = { cream: ["#F6EFE6", "#12302F", "#6E8480"], blush: ["#F7DDE4", "#4A1F2E", "#8A5B6A"], pond: ["#1C403D", "#F6EFE6", "#9DB8B2"] }[document.querySelector('input[name="paper"]:checked').value];
+      x.fillStyle = paper[0]; x.fillRect(0, 0, c.width, c.height);
       shots.forEach((s, i) => {
         const y = pad + i * (ph + gap), w = W - pad * 2;
         const sr = s.width / s.height, tr = w / ph; // crop each photo to 4:3 from the centre
         const sw = sr > tr ? s.height * tr : s.width, sh = sr > tr ? s.height : s.width / tr;
         x.drawImage(s, (s.width - sw) / 2, (s.height - sh) / 2, sw, sh, pad, y, w, ph);
       });
-      x.fillStyle = "#12302F"; x.textAlign = "center";
+      x.fillStyle = paper[1]; x.textAlign = "center";
       x.font = 'italic 34px "Instrument Serif", Georgia, serif';
-      x.fillText("tejaswini’s playground", W / 2, c.height - 62);
+      x.fillText($("caption").value.trim(), W / 2, c.height - 62, W - pad * 2); // empty caption just leaves the date
       x.font = '16px "Geist", system-ui, sans-serif';
-      x.fillStyle = "#6E8480";
+      x.fillStyle = paper[2];
       x.fillText(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), W / 2, c.height - 34);
     }
+
+    // Redraw the strip as the visitor types a caption or picks a paper colour.
+    $("caption").oninput = build;
+    document.querySelectorAll('input[name="paper"]').forEach((r) => (r.onchange = build));
 
     $("save").onclick = () => {
       $("strip").toBlob((b) => {
