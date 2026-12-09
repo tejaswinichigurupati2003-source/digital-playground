@@ -130,7 +130,7 @@
         <span class="hi reveal" style="--i: 0">this is</span>
         <span class="name reveal" style="--i: 1">tejaswini</span>
       </h1>
-      <p class="subtitle reveal" style="--i: 2">Chigurupati · <span id="mood">curious, building, learning out loud</span></p>
+      <p class="subtitle reveal" style="--i: 2">Chigurupati</p>
     </div>
   </main>
 
@@ -148,10 +148,9 @@
     // Personal touch: the pond follows the time on the visitor's own clock (nothing is sent anywhere).
     const hour = new Date().getHours();
     const mood =
-      hour >= 6 && hour < 17 ? { preset: "daylight", words: "good morning, stay a while" } :
-      hour >= 17 && hour < 21 ? { preset: "dusk", words: "golden hour, come say hi" } :
-      { preset: "moonlight", words: "night owl hours, quiet and curious" };
-    document.getElementById("mood").textContent = mood.words;
+      hour >= 6 && hour < 17 ? { preset: "daylight" } :
+      hour >= 17 && hour < 21 ? { preset: "dusk" } :
+      { preset: "moonlight" };
 
     const look = {
       preset: mood.preset,
