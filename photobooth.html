@@ -248,7 +248,7 @@
 
     // Lay the four photos on a cream strip with a little caption.
     function build() {
-      const W = 600, pad = 36, gap = 24, ph = Math.round((W - pad * 2) * 3 / 4), foot = 120;
+      const W = 600, pad = 36, gap = 24, ph = Math.round((W - pad * 2) * 3 / 4), foot = 144;
       const c = $("strip");
       c.width = W; c.height = pad + (ph + gap) * 4 - gap + foot;
       const x = c.getContext("2d");
@@ -262,10 +262,14 @@
       });
       x.fillStyle = paper[1]; x.textAlign = "center";
       x.font = 'italic 34px "Instrument Serif", Georgia, serif';
-      x.fillText($("caption").value.trim(), W / 2, c.height - 62, W - pad * 2); // empty caption just leaves the date
+      x.fillText($("caption").value.trim(), W / 2, c.height - 86, W - pad * 2); // empty caption just leaves the date
       x.font = '16px "Geist", system-ui, sans-serif';
       x.fillStyle = paper[2];
-      x.fillText(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), W / 2, c.height - 34);
+      x.fillText(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), W / 2, c.height - 58);
+      x.font = '13px "Geist", system-ui, sans-serif'; // small credit line
+      x.globalAlpha = 0.75;
+      x.fillText("tejaswinis-playground.vercel.app", W / 2, c.height - 26);
+      x.globalAlpha = 1;
     }
 
     // Redraw the strip as the visitor types a caption or picks a paper colour.
