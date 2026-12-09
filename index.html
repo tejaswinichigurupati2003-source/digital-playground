@@ -87,6 +87,9 @@
     .name {
       font-style: italic;
       padding-right: 0.06em;
+      /* Room under the line so the tail of the "j" isn't cut off by the gradient text. */
+      padding-bottom: 0.2em;
+      margin-bottom: -0.2em;
       background: linear-gradient(100deg, #FBE9EF 5%, #F6B3C6 50%, #EC8FAE 95%);
       -webkit-background-clip: text;
       background-clip: text;
@@ -140,6 +143,7 @@
     // Koi to choose from: gold, platinum, rose, sky, ember, kohaku, sanke, showa, tancho, stripe.
     const links = [
       { label: "linkedin", href: "https://www.linkedin.com/in/tejaswini-chigurupati-511a181a9/", koi: "platinum", x: 0.28, tint: "#E6ECF6", ink: "#EEF1F6", target: "_blank" },
+      { label: "photobooth", href: "photobooth.html", koi: "sanke", x: 0.5, y: 0.8, tint: "#F6B3C6", ink: "#FCE6EE" },
       { label: "github", href: "https://github.com/tejaswinichigurupati2003-source", koi: "gold", x: 0.72, tint: "#F0BC55", ink: "#FBE9C4", target: "_blank" },
     ];
 

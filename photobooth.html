@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photobooth · Tejaswini Chigurupati</title>
+  <meta name="theme-color" content="#0B2023">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #0B2023; color: #F3EEE6; }
+    body {
+      min-height: 100svh;
+      font-family: "Geist", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: radial-gradient(ellipse at 50% 0%, #1C403D, #0B2023 70%);
+    }
+    .back {
+      position: fixed; top: 18px; left: 20px; z-index: 5;
+      color: rgba(250, 236, 240, 0.8); text-decoration: none;
+      font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .back:hover, .back:focus-visible { color: #fff; }
+
+    /* One centred "booth" panel; screens inside it swap. */
+    main { min-height: 100svh; display: grid; place-items: center; padding: 64px 20px 32px; }
+    .booth {
+      width: min(440px, 100%);
+      padding: 28px 22px 26px;
+      text-align: center;
+      border: 1px solid rgba(246, 179, 198, 0.25);
+      border-radius: 28px;
+      background: rgba(6, 22, 24, 0.55);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font: 400 clamp(44px, 12vw, 64px)/1 "Instrument Serif", Georgia, serif;
+      letter-spacing: 0.02em;
+    }
+    h1 em { color: #F6B3C6; }
+    .sub { margin: 0 0 22px; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(250, 236, 240, 0.6); }
+    .note { margin: 18px 0 0; font-size: 13px; color: rgba(250, 236, 240, 0.6); }
+    .err { color: #F6B3C6; }
+
+    button {
+      font: 500 13px "Geist", system-ui, sans-serif;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 14px 26px; border: 0; border-radius: 999px;
+      background: #F3EEE6; color: #0B2023; cursor: pointer;
+    }
+    button:hover { background: #fff; }
+    button:focus-visible, .back:focus-visible { outline: 2px solid #F6B3C6; outline-offset: 3px; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button.ghost { background: transparent; color: #F3EEE6; border: 1px solid rgba(243, 238, 230, 0.4); }
+    .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+
+    /* The live camera window. */
+    .window { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: #000; }
+    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); } /* mirrored, like a real mirror */
+    .count {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font: 400 120px "Instrument Serif", Georgia, serif; color: #fff;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); pointer-events: none;
+    }
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .flash.go { animation: flash 0.5s ease-out; }
+    @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
+    .pose { margin: 16px 0 2px; font: italic 400 28px "Instrument Serif", Georgia, serif; color: #F6B3C6; }
+    .step { margin: 0; font-size: 12px; letter-spacing: 0.2em; color: rgba(250, 236, 240, 0.6); }
+
+    /* The finished strip drops out of the slot. */
+    .strip { display: block; width: min(210px, 62%); margin: 0 auto; border-radius: 4px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); animation: drop 1.1s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+    @keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .strip, .flash.go { animation: none; } }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Back</a>
+  <main>
+    <section class="booth" aria-live="polite">
+
+      <!-- 1. Welcome -->
+      <div id="welcome">
+        <h1>Photo<em>booth</em></h1>
+        <p class="sub">Four poses · one strip</p>
+        <button id="enter" type="button">Step inside</button>
+        <p class="note" id="msg">Uses your camera · nothing leaves your device</p>
+      </div>
+
+      <!-- 2. Taking photos -->
+      <div id="shoot" hidden>
+        <div class="window">
+          <video id="cam" autoplay playsinline muted></video>
+          <div class="count" id="count"></div>
+          <div class="flash" id="flash"></div>
+        </div>
+        <p class="pose" id="pose"></p>
+        <p class="step" id="step"></p>
+        <div class="row"><button id="go" type="button">Begin</button></div>
+      </div>
+
+      <!-- 3. The strip -->
+      <div id="done" hidden>
+        <h1>Your <em>strip</em></h1>
+        <canvas id="strip" class="strip" aria-label="Your four-photo strip"></canvas>
+        <div class="row">
+          <button id="save" type="button">Download</button>
+          <button id="again" class="ghost" type="button">Go again</button>
+        </div>
+        <p class="note">Saved only to your device, if you choose to download it.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const POSES = ["straight to camera", "something silly", "look away, laughing", "your best smile"];
+    const $ = (id) => document.getElementById(id);
+    const cam = $("cam"), shots = [];
+    let stream = null;
+
+    const show = (id) => ["welcome", "shoot", "done"].forEach((s) => ($(s).hidden = s !== id));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const stopCamera = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+
+    // Ask for the camera. Everything stays in this page; nothing is uploaded.
+    $("enter").onclick = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $("msg").textContent = "This browser can't use a camera here. Try a recent Chrome, Safari or Firefox over https.";
+        $("msg").className = "note err";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      } catch {
+        $("msg").textContent = "No camera access. Allow the camera in your browser's address bar, then try again.";
+        $("msg").className = "note err";
+        return;
+      }
+      cam.srcObject = stream;
+      resetShoot();
+      show("shoot");
+    };
+
+    function resetShoot() {
+      shots.length = 0;
+      $("pose").textContent = POSES[0];
+      $("step").textContent = "1 / 4";
+      $("go").disabled = false;
+      $("go").textContent = "Begin";
+    }
+
+    // Countdown 3-2-1, flash, grab a frame (un-mirrored for the print, mirrored like the preview).
+    async function snap() {
+      for (let n = 3; n > 0; n--) { $("count").textContent = n; await wait(1000); }
+      $("count").textContent = "";
+      const c = document.createElement("canvas");
+      c.width = cam.videoWidth; c.height = cam.videoHeight;
+      const x = c.getContext("2d");
+      x.translate(c.width, 0); x.scale(-1, 1);
+      x.drawImage(cam, 0, 0);
+      shots.push(c);
+      const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+      await wait(700);
+    }
+
+    $("go").onclick = async () => {
+      $("go").disabled = true;
+      for (let i = 0; i < POSES.length; i++) {
+        $("pose").textContent = POSES[i];
+        $("step").textContent = `${i + 1} / 4`;
+        await snap();
+      }
+      stopCamera();
+      build();
+      show("done");
+    };
+
+    // Lay the four photos on a cream strip with a little caption.
+    function build() {
+      const W = 600, pad = 36, gap = 24, ph = Math.round((W - pad * 2) * 3 / 4), foot = 120;
+      const c = $("strip");
+      c.width = W; c.height = pad + (ph + gap) * 4 - gap + foot;
+      const x = c.getContext("2d");
+      x.fillStyle = "#F3EEE6"; x.fillRect(0, 0, c.width, c.height);
+      shots.forEach((s, i) => {
+        const y = pad + i * (ph + gap), w = W - pad * 2;
+        // crop the photo to 4:3 from the centre
+        const sr = s.width / s.height, tr = w / ph;
+        const sw = sr > tr ? s.height * tr : s.width, sh = sr > tr ? s.height : s.width / tr;
+        x.drawImage(s, (s.width - sw) / 2, (s.height - sh) / 2, sw, sh, pad, y, w, ph);
+      });
+      x.fillStyle = "#0B2023"; x.textAlign = "center";
+      x.font = 'italic 34px "Instrument Serif", Georgia, serif';
+      x.fillText("tejaswini’s playground", W / 2, c.height - 62);
+      x.font = '16px "Geist", system-ui, sans-serif';
+      x.fillStyle = "#5C6F6C";
+      x.fillText(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), W / 2, c.height - 34);
+    }
+
+    $("save").onclick = () => {
+      $("strip").toBlob((b) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b); a.download = "photobooth-strip.png";
+        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, "image/png");
+    };
+
+    $("again").onclick = () => { $("enter").click(); };
+    addEventListener("pagehide", stopCamera);
+  </script>
+</body>
+</html>
