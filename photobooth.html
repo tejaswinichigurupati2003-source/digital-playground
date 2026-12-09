@@ -4,179 +4,155 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Photobooth · Tejaswini Chigurupati</title>
-  <meta name="theme-color" content="#3A2A18">
+  <meta name="theme-color" content="#12302F">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="koi-pond.css">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
+    html, body { margin: 0; min-height: 100%; background: #12302F; }
+    body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #F3EEE6; }
 
-    /* Brushed brass, made from gradients and a little noise (no pictures). */
-    :root {
-      --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.02' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-      --ink: #2b1d0e;
-      --engrave: 0 1px 0 rgba(255, 226, 168, 0.4), 0 -1px 0 rgba(0, 0, 0, 0.35);
-    }
-    body {
-      font-family: "Geist", system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      background: var(--grain), linear-gradient(90deg, #3a2a18, #6b4f2c 12%, #8a6a3f 50%, #6b4f2c 88%, #3a2a18);
-    }
+    /* The same pond as the home page, swimming behind the booth. */
+    #pond { position: fixed; inset: 0; z-index: 0; }
+
     .back {
-      position: fixed; top: 18px; left: 20px; z-index: 5;
-      color: #F3E6CE; text-decoration: none; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-      font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
+      position: fixed; top: 18px; left: 20px; z-index: 6; padding: 9px 16px; border-radius: 999px;
+      color: #F3EEE6; text-decoration: none; font-size: 13px; letter-spacing: 0.06em;
+      background: rgba(10, 30, 32, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    .back:focus-visible, button:focus-visible { outline: 2px solid #FFF3D6; outline-offset: 3px; }
+    .back:hover { background: rgba(10, 30, 32, 0.65); }
+    .back:focus-visible, button:focus-visible { outline: 2px solid #F6B3C6; outline-offset: 3px; }
 
-    /* The machine's face: one tall brass panel between two seams. */
+    main { position: relative; z-index: 3; min-height: 100svh; display: grid; place-items: center; padding: 72px 18px 32px; }
+
+    /* The booth: a pane of dark, frosted pond-glass. */
     .panel {
-      position: relative; width: min(540px, 100%); min-height: 100svh; margin: 0 auto;
-      padding: 48px 28px 28px; display: flex; flex-direction: column; align-items: center; text-align: center;
-      background:
-        var(--grain),
-        radial-gradient(ellipse at 50% 30%, rgba(255, 226, 168, 0.22), transparent 60%),
-        linear-gradient(180deg, #8d6c40, #7a5a33 50%, #6f5230);
-      box-shadow: 0 0 0 1px #2a1d0f, 0 0 60px rgba(0, 0, 0, 0.55);
+      width: min(460px, 100%); padding: 22px 22px 22px; text-align: center; border-radius: 32px;
+      background: linear-gradient(180deg, rgba(14, 42, 44, 0.72), rgba(6, 22, 24, 0.78));
+      box-shadow: inset 0 0 0 1px rgba(246, 179, 198, 0.22), 0 30px 80px rgba(2, 10, 12, 0.55);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     }
 
-    /* The dark slot where the strip comes out, with two rollers. */
+    /* The slot the strip slides out of: a dark opening with two soft rollers. */
     .slot {
-      width: 100%; height: 86px; margin-top: 18px; position: relative; border-radius: 4px;
-      background: linear-gradient(180deg, #000, #15100a);
-      box-shadow: inset 0 4px 10px #000, 0 0 0 3px #5a4226, 0 2px 0 3px rgba(255, 226, 168, 0.25);
+      position: relative; height: 62px; border-radius: 999px;
+      background: linear-gradient(180deg, #020a0b, #0b1c1e);
+      box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px rgba(246, 179, 198, 0.2);
     }
-    .slot i {
-      position: absolute; top: 12px; width: 56px; height: 62px; border-radius: 10px;
-      background: linear-gradient(90deg, #0d0d0d, #3a3a3a 45%, #111);
-      box-shadow: inset 0 0 0 2px #000;
-    }
-    .slot i:first-child { left: 16%; }
-    .slot i:last-child { right: 16%; }
+    .slot i { position: absolute; top: 11px; width: 46px; height: 40px; border-radius: 999px; background: linear-gradient(90deg, #10292a, #2f5b57 50%, #10292a); }
+    .slot i:first-child { left: 18%; }
+    .slot i:last-child { right: 18%; }
 
-    h1 {
-      margin: 34px 0 12px; font: 400 clamp(46px, 13vw, 66px)/1 "Instrument Serif", Georgia, serif;
-      letter-spacing: 0.32em; margin-right: -0.32em; /* the trailing space would push it off-centre */
-      color: var(--ink); text-shadow: var(--engrave); text-transform: uppercase;
-    }
-    .sub {
-      width: 100%; display: flex; align-items: center; gap: 14px; margin: 0 0 30px;
-      font-size: 12px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase;
-      color: var(--ink); text-shadow: var(--engrave);
-    }
-    .sub::before, .sub::after { content: ""; flex: 1; height: 1px; background: rgba(58, 42, 24, 0.7); box-shadow: 0 1px 0 rgba(255, 226, 168, 0.35); }
-    .note { margin: 22px 0 0; font-size: 12px; letter-spacing: 0.1em; color: #1f1409; text-shadow: var(--engrave); font-weight: 500; }
-    .note.err { color: #5b0f0f; opacity: 1; }
+    h1 { margin: 26px 0 8px; font: 400 clamp(52px, 14vw, 76px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; color: #F3EEE6; text-shadow: 0 2px 22px rgba(8, 22, 24, 0.6); }
+    h1 em { font-style: italic; padding-right: 0.06em; background: linear-gradient(100deg, #FBE9EF 5%, #F6B3C6 50%, #EC8FAE 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sub { margin: 0 0 26px; font-size: 14px; letter-spacing: 0.06em; color: rgba(250, 236, 240, 0.8); }
+    .note { margin: 18px 0 0; font-size: 13px; letter-spacing: 0.03em; color: rgba(250, 236, 240, 0.7); }
+    .note.err { color: #F9B8C9; }
 
     button {
-      font: 500 13px "Geist", system-ui, sans-serif; letter-spacing: 0.26em; text-transform: uppercase;
-      padding: 16px 34px; border: 0; border-radius: 3px; cursor: pointer; color: #2a1d0f;
-      background: linear-gradient(180deg, #fbf6ee, #e5d9c6);
-      box-shadow: 0 2px 0 #b9a98f, 0 6px 14px rgba(0, 0, 0, 0.45);
+      font: 500 14px "Geist", system-ui, sans-serif; letter-spacing: 0.04em; padding: 14px 28px; border: 0; border-radius: 999px; cursor: pointer;
+      color: #0B2023; background: #F6EFE6; box-shadow: 0 8px 22px rgba(2, 10, 12, 0.4);
     }
-    button:hover { background: linear-gradient(180deg, #fff, #efe5d4); }
-    button:active { transform: translateY(2px); box-shadow: 0 0 0 #b9a98f, 0 3px 8px rgba(0, 0, 0, 0.45); }
+    button:hover { background: #fff; }
+    button:active { transform: translateY(1px); }
     button:disabled { opacity: 0.55; cursor: default; }
-    button.ghost { background: transparent; color: #2a1d0f; box-shadow: inset 0 0 0 1px rgba(42, 29, 15, 0.7); }
-    .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    button.ghost { color: #F3EEE6; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+    button.ghost:hover { background: rgba(255, 255, 255, 0.16); }
+    .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
 
-    /* Filter choices, like switches on the machine. */
-    .looks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0 0; }
+    /* Filter choices, as glass pills like the link captions on the home page. */
+    .looks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0 0; border: 0; padding: 0; }
     .looks label { cursor: pointer; }
     .looks input { position: absolute; opacity: 0; }
-    .looks span {
-      display: block; padding: 9px 14px; border-radius: 3px; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); text-shadow: var(--engrave);
-      box-shadow: inset 0 0 0 1px rgba(42, 29, 15, 0.55);
-    }
-    .looks input:checked + span { background: #2a1d0f; color: #F3E6CE; text-shadow: none; }
-    .looks input:focus-visible + span { outline: 2px solid #FFF3D6; outline-offset: 2px; }
+    .looks span { display: block; padding: 8px 16px; border-radius: 999px; font-size: 13px; color: rgba(250, 236, 240, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); }
+    .looks input:checked + span { background: #F6B3C6; color: #1d1216; box-shadow: none; font-weight: 500; }
+    .looks input:focus-visible + span { outline: 2px solid #F6B3C6; outline-offset: 2px; }
 
-    /* The camera window, in a dark bezel. */
-    .window {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: #000;
-      box-shadow: 0 0 0 4px #2a1d0f, 0 0 0 6px #a2825a, 0 10px 24px rgba(0, 0, 0, 0.5);
-    }
+    .window { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 22px; background: #000; margin-top: 22px; box-shadow: 0 0 0 1px rgba(246, 179, 198, 0.3), 0 14px 34px rgba(0, 0, 0, 0.5); }
     video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); } /* mirrored, like a real mirror */
-    video.film  { filter: sepia(0.55) contrast(1.1) saturate(0.85) brightness(1.03); }
-    video.noir  { filter: grayscale(1) contrast(1.2); }
-    video.warm  { filter: sepia(0.2) saturate(1.2) contrast(1.05) hue-rotate(-8deg); }
-    .window::after { /* soft vignette over the live view, matching the print */
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4));
-    }
-    .count {
-      position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none;
-      font: 400 130px "Instrument Serif", Georgia, serif; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7);
-    }
+    video.film { filter: sepia(0.55) contrast(1.1) saturate(0.85) brightness(1.03); }
+    video.noir { filter: grayscale(1) contrast(1.2); }
+    video.warm { filter: sepia(0.2) saturate(1.2) contrast(1.05) hue-rotate(-8deg); }
+    .window::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4)); }
+    .count { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; font: italic 400 130px "Instrument Serif", Georgia, serif; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7); }
     .flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
     .flash.go { animation: flash 0.55s ease-out; }
     @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
-    .pose { margin: 22px 0 4px; font: italic 400 30px "Instrument Serif", Georgia, serif; color: var(--ink); text-shadow: var(--engrave); }
-    .step { margin: 0; font-size: 12px; letter-spacing: 0.26em; color: var(--ink); text-shadow: var(--engrave); }
+    .pose { margin: 20px 0 4px; font: italic 400 32px "Instrument Serif", Georgia, serif; color: #F6B3C6; }
+    .step { margin: 0; font-size: 13px; letter-spacing: 0.18em; color: rgba(250, 236, 240, 0.7); }
 
-    /* The finished strip slides out of the slot. */
-    .strip { display: block; width: min(220px, 60%); margin: 26px auto 0; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); animation: drop 1.3s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
-    @keyframes drop { from { transform: translateY(-160px); opacity: 0; } }
+    /* The finished strip drifts down out of the slot. */
+    .strip { display: block; width: min(220px, 60%); margin: 22px auto 0; border-radius: 3px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); animation: drop 1.3s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+    @keyframes drop { from { transform: translateY(-130px); opacity: 0; } }
 
-    /* The metal tray at the bottom. */
-    .tray {
-      width: 100%; height: 96px; margin-top: auto; border-radius: 6px 6px 14px 14px; flex: none;
-      background: linear-gradient(180deg, #5c4326 0, #b79a6c 22%, #8a6a3f 60%, #c9ad7e 100%);
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55), 0 0 0 2px #3a2a18, 0 6px 14px rgba(0, 0, 0, 0.4);
-    }
-    .spacer { flex: 1; min-height: 28px; }
+    /* A shallow dish at the bottom where the strip lands. */
+    .tray { height: 40px; margin-top: 24px; border-radius: 0 0 24px 24px / 0 0 24px 24px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(246, 179, 198, 0.12)); box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(246, 179, 198, 0.18); }
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { .strip, .flash.go { animation: none; } }
   </style>
 </head>
 <body>
-  <a class="back" href="index.html">← Back</a>
-  <main class="panel" aria-live="polite">
-    <div class="slot" aria-hidden="true"><i></i><i></i></div>
+  <div id="pond" aria-hidden="true"></div>
+  <a class="back" href="index.html">← Back to the pond</a>
+  <main>
+    <div class="panel" aria-live="polite">
+      <div class="slot" aria-hidden="true"><i></i><i></i></div>
 
-    <!-- 1. Welcome -->
-    <section id="welcome" style="width:100%">
-      <h1>Photos</h1>
-      <p class="sub">Four poses · one strip</p>
-      <button id="enter" type="button">Step inside</button>
-      <p class="note" id="msg">Uses your camera · nothing leaves your device</p>
-    </section>
+      <!-- 1. Welcome -->
+      <section id="welcome">
+        <h1>Photo<em>booth</em></h1>
+        <p class="sub">Four poses, one strip</p>
+        <button id="enter" type="button">Step inside</button>
+        <p class="note" id="msg">Uses your camera · nothing leaves your device</p>
+      </section>
 
-    <!-- 2. Taking photos -->
-    <section id="shoot" style="width:100%; margin-top:28px" hidden>
-      <div class="window">
-        <video id="cam" class="film" autoplay playsinline muted></video>
-        <div class="count" id="count"></div>
-        <div class="flash" id="flash"></div>
-      </div>
-      <fieldset class="looks" style="border:0;padding:0" aria-label="Photo filter">
-        <label><input type="radio" name="look" value="film" checked><span>Film</span></label>
-        <label><input type="radio" name="look" value="noir"><span>Noir</span></label>
-        <label><input type="radio" name="look" value="warm"><span>Warm</span></label>
-        <label><input type="radio" name="look" value="none"><span>Natural</span></label>
-      </fieldset>
-      <p class="pose" id="pose"></p>
-      <p class="step" id="step"></p>
-      <div class="row"><button id="go" type="button">Begin</button></div>
-    </section>
+      <!-- 2. Taking photos -->
+      <section id="shoot" hidden>
+        <div class="window">
+          <video id="cam" class="film" autoplay playsinline muted></video>
+          <div class="count" id="count"></div>
+          <div class="flash" id="flash"></div>
+        </div>
+        <fieldset class="looks" aria-label="Photo filter">
+          <label><input type="radio" name="look" value="film" checked><span>Film</span></label>
+          <label><input type="radio" name="look" value="noir"><span>Noir</span></label>
+          <label><input type="radio" name="look" value="warm"><span>Warm</span></label>
+          <label><input type="radio" name="look" value="none"><span>Natural</span></label>
+        </fieldset>
+        <p class="pose" id="pose"></p>
+        <p class="step" id="step"></p>
+        <div class="row"><button id="go" type="button">Begin</button></div>
+      </section>
 
-    <!-- 3. The strip -->
-    <section id="done" style="width:100%" hidden>
-      <h1>Your strip</h1>
-      <canvas id="strip" class="strip" aria-label="Your four-photo strip"></canvas>
-      <div class="row">
-        <button id="save" type="button">Download</button>
-        <button id="again" class="ghost" type="button">Go again</button>
-      </div>
-      <p class="note">Saved only to your device, if you choose to download it.</p>
-    </section>
+      <!-- 3. The strip -->
+      <section id="done" hidden>
+        <h1>Your <em>strip</em></h1>
+        <canvas id="strip" class="strip" aria-label="Your four-photo strip"></canvas>
+        <div class="row">
+          <button id="save" type="button">Download</button>
+          <button id="again" class="ghost" type="button">Go again</button>
+        </div>
+        <p class="note">Saved only to your device, if you choose to download it.</p>
+      </section>
 
-    <div class="spacer"></div>
-    <div class="tray" aria-hidden="true"></div>
+      <div class="tray" aria-hidden="true"></div>
+    </div>
   </main>
 
+  <script src="koi-pond.js"></script>
+  <script>
+    // The pond behind the booth: same look as the home page, a little quieter so the booth stays easy to read.
+    const hour = new Date().getHours();
+    const preset = hour >= 6 && hour < 17 ? "daylight" : hour >= 17 && hour < 21 ? "dusk" : "moonlight";
+    const pond = KoiPond.create(document.getElementById("pond"), {
+      preset, links: [], keepCenterClear: false,
+      koi: { count: 5, countOnPhones: 3 }, pads: { count: 5, countOnPhones: 3 }, petals: { count: 10, countOnPhones: 6 },
+    });
+    document.querySelector('meta[name="theme-color"]').content = pond.settings.water.background;
+  </script>
   <script>
     const POSES = ["straight to camera", "something silly", "look away, laughing", "your best smile"];
     const $ = (id) => document.getElementById(id);
@@ -265,18 +241,18 @@
       const c = $("strip");
       c.width = W; c.height = pad + (ph + gap) * 4 - gap + foot;
       const x = c.getContext("2d");
-      x.fillStyle = "#F3EBDB"; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = "#F6EFE6"; x.fillRect(0, 0, c.width, c.height);
       shots.forEach((s, i) => {
         const y = pad + i * (ph + gap), w = W - pad * 2;
         const sr = s.width / s.height, tr = w / ph; // crop each photo to 4:3 from the centre
         const sw = sr > tr ? s.height * tr : s.width, sh = sr > tr ? s.height : s.width / tr;
         x.drawImage(s, (s.width - sw) / 2, (s.height - sh) / 2, sw, sh, pad, y, w, ph);
       });
-      x.fillStyle = "#3A2A18"; x.textAlign = "center";
+      x.fillStyle = "#12302F"; x.textAlign = "center";
       x.font = 'italic 34px "Instrument Serif", Georgia, serif';
       x.fillText("tejaswini’s playground", W / 2, c.height - 62);
       x.font = '16px "Geist", system-ui, sans-serif';
-      x.fillStyle = "#7a6a52";
+      x.fillStyle = "#6E8480";
       x.fillText(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), W / 2, c.height - 34);
     }
 
@@ -289,7 +265,7 @@
     };
 
     $("again").onclick = () => $("enter").click();
-    addEventListener("pagehide", stopCamera);
+    addEventListener("pagehide", () => { stopCamera(); pond.destroy(); });
   </script>
 </body>
 </html>
